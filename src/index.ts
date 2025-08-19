@@ -1,5 +1,6 @@
 import express from "express";
-import {handlerReadiness} from "./api/readiness";
+import {handlerReadiness} from "./api/readiness.js";
+import {middlewareLogResponses} from "./middleware/log_responses.js";
 
 const app = express();
 const PORT = 8080;
@@ -9,6 +10,7 @@ app.use(express.static("./static"));
 app.get("/healthz", handlerReadiness);
 
 app.use("/app", express.static("./src/app"));
+app.use(middlewareLogResponses);
 
 app.listen(PORT, () => {
     console.log(`Server is running at http://localhost:${PORT}`);
