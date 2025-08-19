@@ -8,16 +8,15 @@ import {handlerValidateChirp} from "./api/chirps.js";
 const app = express();
 const PORT = 8080;
 
-app.use(express.static("./static"));
+app.use("/app", middlewareMetricsInc, express.static("./src/app"));
+app.use(middlewareLogResponses);
+app.use(express.json());
 
 app.get("/api/healthz", handlerReadiness);
 app.get("/admin/metrics", handlerGetMetrics);
 app.post("/admin/reset", handlerResetMetrics);
 
 app.post("/api/validate_chirp", handlerValidateChirp);
-
-app.use("/app", middlewareMetricsInc, express.static("./src/app"));
-app.use(middlewareLogResponses);
 
 app.listen(PORT, () => {
     console.log(`Server is running at http://localhost:${PORT}`);
