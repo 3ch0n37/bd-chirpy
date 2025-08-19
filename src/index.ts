@@ -9,9 +9,9 @@ const PORT = 8080;
 
 app.use(express.static("./static"));
 
-app.get("/healthz", handlerReadiness);
-app.get("/metrics", handlerGetMetrics);
-app.get("/reset", handlerResetMetrics);
+app.get("/api/healthz", handlerReadiness);
+app.get("/api/metrics", handlerGetMetrics);
+app.get("/api/reset", handlerResetMetrics);
 
 app.use("/app", middlewareMetricsInc, express.static("./src/app"));
 app.use(middlewareLogResponses);
