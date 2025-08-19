@@ -4,6 +4,12 @@ type Chirp = {
     body: string;
 };
 
+const profanity = [
+    'kerfuffle',
+    'sharbert',
+    'fornax'
+]
+
 export const handlerValidateChirp = (req: Request, res: Response) => {
     try {
         const chirp: Chirp = req.body;
@@ -17,7 +23,15 @@ export const handlerValidateChirp = (req: Request, res: Response) => {
             error = true;
             responseBody = {error: "Chirp is too long"};
         } else {
-            responseBody = {valid: true};
+            const words = chirp.body.split(' ');
+            for (let i = 0; i < words.length; i++) {
+                if (profanity.includes(words[i].toLowerCase())) {
+                    words[i] = "****";
+                }
+            }
+            responseBody = {
+                cleanedBody: words.join(' '),
+            };
         }
 
         res.header("Content-Type", "application/json");
