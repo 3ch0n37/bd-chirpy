@@ -1,6 +1,8 @@
 import express from "express";
 import {handlerReadiness} from "./api/readiness.js";
+import {handlerGetMetrics, handlerResetMetrics} from "./api/metrics.js";
 import {middlewareLogResponses} from "./middleware/log_responses.js";
+import {middlewareMetricsInc} from "./middleware/metrics.js";
 
 const app = express();
 const PORT = 8080;
@@ -8,8 +10,10 @@ const PORT = 8080;
 app.use(express.static("./static"));
 
 app.get("/healthz", handlerReadiness);
+app.get("/metrics", handlerGetMetrics);
+app.get("/reset", handlerResetMetrics);
 
-app.use("/app", express.static("./src/app"));
+app.use("/app", middlewareMetricsInc, express.static("./src/app"));
 app.use(middlewareLogResponses);
 
 app.listen(PORT, () => {
