@@ -5,6 +5,13 @@ import {middlewareLogResponses} from "./middleware/log_responses.js";
 import {middlewareMetricsInc} from "./middleware/metrics.js";
 import {errorMiddleware} from "./middleware/error.js";
 import {handlerValidateChirp} from "./api/chirps.js";
+import postgres from "postgres";
+import {migrate} from "drizzle-orm/postgres-js/migrator";
+import {drizzle} from "drizzle-orm/postgres-js";
+import {config} from "./config.js";
+
+const migrationClient = postgres(config.db.url);
+await migrate(drizzle(migrationClient), config.db.migrationConfig);
 
 const app = express();
 const PORT = 8080;

@@ -7,13 +7,13 @@ export const handlerGetMetrics = (_: Request, res: Response) => {
 `<html>
   <body>
     <h1>Welcome, Chirpy Admin</h1>
-    <p>Chirpy has been visited ${config.fileServerHits} times!</p>
+    <p>Chirpy has been visited ${config.api.fileServerHits} times!</p>
   </body>
 </html>`
     );
 }
 
 export const handlerResetMetrics = (_: Request, res: Response) => {
-    config.fileServerHits = 0;
+    config.api.fileServerHits = 0;
     res.set("Content-Type", "text/plain; charset=utf8").send("Metric successfully reset.");
 }

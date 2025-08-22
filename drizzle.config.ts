@@ -1,11 +1,11 @@
 import {config} from "./src/config";
-import { defineConfig } from "drizzle-kit";
+import {defineConfig} from "drizzle-kit";
 
 export default defineConfig({
     schema: "src/db/schema.ts",
-    out: "src/db/migrations",
+    out: config.db.migrationConfig.migrationsFolder,
     dialect: "postgresql",
     dbCredentials: {
-        url: config.dbUrl,
+        url: config.db.url,
     },
 });
