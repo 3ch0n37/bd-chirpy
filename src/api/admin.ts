@@ -2,6 +2,7 @@ import type {Request, Response, NextFunction} from "express";
 import {config} from "../config.js";
 import {ForbiddenError} from "../middleware/error.js";
 import {deleteAllUsers} from "../db/queries/users.js";
+import {deleteAllChirps} from "../db/queries/chirps.js";
 import {respondWithJSON} from "./json.js";
 
 
@@ -22,7 +23,8 @@ export const handlerReset = async (_: Request, res: Response) => {
     }
     config.api.fileServerHits = 0;
     await deleteAllUsers();
+    await deleteAllChirps();
     respondWithJSON(res,200, {
-        message: "Metric successfully reset."
+        message: "Application successfully reset."
     });
 }

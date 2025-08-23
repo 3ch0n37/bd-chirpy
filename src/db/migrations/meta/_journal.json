@@ -8,6 +8,13 @@
       "when": 1755874000317,
       "tag": "0000_certain_magneto",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1755973066663,
+      "tag": "0001_curly_butterfly",
+      "breakpoints": true
     }
   ]
 }
