@@ -1,7 +1,7 @@
 import type {Request, Response} from "express";
 import {respondWithJSON} from "./json.js";
-import {BadRequestError} from "../middleware/error.js";
-import {createChirp, getAllChirps} from "../db/queries/chirps.js";
+import {BadRequestError, NotFoundError} from "../middleware/error.js";
+import {createChirp, getAllChirps, getChirpById} from "../db/queries/chirps.js";
 
 type Chirp = {
     body: string;
@@ -44,4 +44,13 @@ export const handlerCreateChirp = async (req: Request, res: Response) => {
 export async function handlerGetAllChirps(_: Request, res: Response) {
     const chirps = await getAllChirps();
     respondWithJSON(res, 200, chirps);
+}
+
+export async function handlerGetChirpById(req: Request, res: Response) {
+    const id = req.params.id;
+    const chirp = await getChirpById(id);
+    if(!chirp) {
+        throw new NotFoundError("Chirp not found");
+    }
+    respondWithJSON(res, 200, chirp);
 }

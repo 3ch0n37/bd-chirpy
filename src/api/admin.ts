@@ -1,4 +1,4 @@
-import type {Request, Response, NextFunction} from "express";
+import type {Request, Response} from "express";
 import {config} from "../config.js";
 import {ForbiddenError} from "../middleware/error.js";
 import {deleteAllUsers} from "../db/queries/users.js";
@@ -6,9 +6,9 @@ import {deleteAllChirps} from "../db/queries/chirps.js";
 import {respondWithJSON} from "./json.js";
 
 
-export const handlerGetMetrics = (_: Request, res: Response) => {
+export const handlerGetMetrics = async (_: Request, res: Response) => {
     res.set("Content-Type", "text/html; charset=utf-8").send(
-`<html>
+`<html lang="en">
   <body>
     <h1>Welcome, Chirpy Admin</h1>
     <p>Chirpy has been visited ${config.api.fileServerHits} times!</p>
