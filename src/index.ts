@@ -4,7 +4,7 @@ import {handlerGetMetrics, handlerReset} from "./api/admin.js";
 import {middlewareLogResponses} from "./middleware/log_responses.js";
 import {middlewareMetricsInc} from "./middleware/metrics.js";
 import {errorMiddleware} from "./middleware/error.js";
-import {handlerCreateChirp} from "./api/chirps.js";
+import {handlerCreateChirp, handlerGetAllChirps} from "./api/chirps.js";
 import postgres from "postgres";
 import {migrate} from "drizzle-orm/postgres-js/migrator";
 import {drizzle} from "drizzle-orm/postgres-js";
@@ -31,6 +31,9 @@ app.post("/admin/reset", (req, res, next) => {
     Promise.resolve(handlerReset(req, res)).catch(next);
 });
 
+app.get("/api/chirps", (req, res, next) => {
+    Promise.resolve(handlerGetAllChirps(req, res)).catch(next);
+});
 app.post("/api/chirps", (req, res, next) => {
     Promise.resolve(handlerCreateChirp(req, res)).catch(next);
 });

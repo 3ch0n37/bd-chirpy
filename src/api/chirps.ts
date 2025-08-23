@@ -1,7 +1,7 @@
 import type {Request, Response} from "express";
 import {respondWithJSON} from "./json.js";
 import {BadRequestError} from "../middleware/error.js";
-import {createChirp} from "../db/queries/chirps.js";
+import {createChirp, getAllChirps} from "../db/queries/chirps.js";
 
 type Chirp = {
     body: string;
@@ -40,3 +40,8 @@ export const handlerCreateChirp = async (req: Request, res: Response) => {
 
     respondWithJSON(res, 201, newChirp);
 };
+
+export async function handlerGetAllChirps(_: Request, res: Response) {
+    const chirps = await getAllChirps();
+    respondWithJSON(res, 200, chirps);
+}
