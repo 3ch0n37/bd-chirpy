@@ -15,6 +15,13 @@
       "when": 1755973066663,
       "tag": "0001_curly_butterfly",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1755978998859,
+      "tag": "0002_striped_shinobi_shaw",
+      "breakpoints": true
     }
   ]
 }

@@ -5,9 +5,12 @@ export const users = pgTable('users', {
     createdAt: timestamp('created_at').notNull().defaultNow(),
     updatedAt: timestamp('updated_at').notNull().defaultNow().$onUpdate(() => new Date()),
     email: varchar("email", {length: 255}).notNull().unique(),
+    passwordHash: varchar("password_hash", {length: 255}).default('unset').notNull(),
 })
 
 export type NewUser = typeof users.$inferInsert;
+export type User = typeof users.$inferSelect;
+export type UserResponse = Omit<User, 'passwordHash'>;
 
 export const chirps = pgTable('chirps', {
     id: uuid('id').primaryKey().defaultRandom(),
