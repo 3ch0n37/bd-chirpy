@@ -10,6 +10,14 @@ function envOrThrow(key: string): string {
     throw new Error(`Missing environment variable: ${key}`);
 }
 
+function platformFromEnv(): 'dev' | 'prod' {
+    const platform = envOrThrow("PLATFORM");
+    if(platform === 'dev' || platform === 'prod') {
+        return platform;
+    }
+    throw new Error(`Invalid platform: ${platform}`);
+}
+
 type APIConfig = {
     fileServerHits: number;
 };
@@ -22,6 +30,7 @@ type DBConfig = {
 type Config = {
     api: APIConfig;
     db: DBConfig;
+    platform: 'dev' | 'prod';
 }
 
 const migrationConfig: MigrationConfig = {
@@ -35,5 +44,6 @@ export const config: Config = {
     db: {
         url: envOrThrow("DB_URL"),
         migrationConfig: migrationConfig,
-    }
+    },
+    platform: platformFromEnv(),
 }

@@ -1,6 +1,6 @@
 import express from "express";
 import {handlerReadiness} from "./api/readiness.js";
-import {handlerGetMetrics, handlerResetMetrics} from "./api/metrics.js";
+import {handlerGetMetrics, handlerReset} from "./api/admin.js";
 import {middlewareLogResponses} from "./middleware/log_responses.js";
 import {middlewareMetricsInc} from "./middleware/metrics.js";
 import {errorMiddleware} from "./middleware/error.js";
@@ -9,6 +9,7 @@ import postgres from "postgres";
 import {migrate} from "drizzle-orm/postgres-js/migrator";
 import {drizzle} from "drizzle-orm/postgres-js";
 import {config} from "./config.js";
+import {handlerCreateUser} from "./api/users.js";
 
 const migrationClient = postgres(config.db.url);
 await migrate(drizzle(migrationClient), config.db.migrationConfig);
@@ -27,12 +28,16 @@ app.get("/admin/metrics", (req, res, next) => {
     Promise.resolve(handlerGetMetrics(req, res)).catch(next);
 });
 app.post("/admin/reset", (req, res, next) => {
-    Promise.resolve(handlerResetMetrics(req, res)).catch(next);
+    Promise.resolve(handlerReset(req, res)).catch(next);
 });
 
 app.post("/api/validate_chirp", (req, res, next) => {
     Promise.resolve(handlerValidateChirp(req, res)).catch(next);
 });
+
+app.post("/api/users", (req, res, next) => {
+    Promise.resolve(handlerCreateUser(req, res)).catch(next);
+})
 
 app.use(errorMiddleware);
 
