@@ -27,9 +27,15 @@ type DBConfig = {
     migrationConfig: MigrationConfig;
 };
 
+type JWTConfig = {
+    secret: string;
+    expiresInSeconds: number;
+};
+
 type Config = {
     api: APIConfig;
     db: DBConfig;
+    jwt: JWTConfig;
     platform: 'dev' | 'prod';
 }
 
@@ -46,4 +52,8 @@ export const config: Config = {
         migrationConfig: migrationConfig,
     },
     platform: platformFromEnv(),
+    jwt: {
+        secret: envOrThrow("JWT_SECRET"),
+        expiresInSeconds: parseInt(envOrThrow("JWT_EXP")),
+    }
 }

@@ -3,17 +3,21 @@ import {UnauthorizedError, BadRequestError} from "../middleware/error.js";
 import {createUser, getUserByEmail} from "../db/queries/users.js";
 import type {NewUser, User, UserResponse} from "../db/schema.js";
 import {isValidEmail} from "../validation.js";
-import {hashPassword, verifyPassword} from "../auth.js";
+import {hashPassword, makeJWT, verifyPassword} from "../auth.js";
 import {respondWithJSON} from "./json.js";
+import {config} from "../config.js";
 
 type NewUserBody = {
     email: string;
     password: string;
 }
 
-const toUserResponse = (user: User): UserResponse => {
+const toUserResponse = (user: User, token?: string): UserResponse => {
     const {passwordHash, ...rest} = user;
-    return rest
+    if(!token) {
+        return rest;
+    }
+    return {...rest, token: token};
 };
 
 export async function handlerCreateUser(req: Request, res: Response) {
@@ -36,8 +40,14 @@ export async function handlerCreateUser(req: Request, res: Response) {
     respondWithJSON(res, 201, toUserResponse(result));
 }
 
+type LoginBody = {
+    email: string;
+    password: string;
+    expiresInSeconds?: number;
+}
+
 export async function handlerLogin(req: Request, res: Response) {
-    const credentials: NewUserBody = req.body;
+    const credentials: LoginBody = req.body;
     if (!credentials.email || !credentials.password) {
         throw new UnauthorizedError("Missing email or password");
     }
@@ -52,5 +62,7 @@ export async function handlerLogin(req: Request, res: Response) {
     if (!(await verifyPassword(credentials.password, user.passwordHash))) {
         throw new UnauthorizedError("Incorrect email or password");
     }
-    respondWithJSON(res, 200, toUserResponse(user));
+    const expiresInSeconds = credentials.expiresInSeconds ?? config.jwt.expiresInSeconds;
+    const token = makeJWT(user.id, expiresInSeconds, config.jwt.secret);
+    respondWithJSON(res, 200, toUserResponse(user, token));
 }

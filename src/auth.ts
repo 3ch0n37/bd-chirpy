@@ -1,5 +1,6 @@
 import * as bcrypt from "bcrypt";
 import jwt, {type JwtPayload} from "jsonwebtoken";
+import {Request} from "express";
 
 export async function hashPassword(password: string): Promise<string> {
     return bcrypt.hash(password, 10);
@@ -28,4 +29,16 @@ export function validateJWT(token: string, secret: string): string {
         throw new Error("Invalid token");
     }
     return decoded.sub;
+}
+
+export function getBearerToken(req: Request) {
+    const authHeader = req.get("Authorization");
+    if (!authHeader) {
+        return null;
+    }
+    const [type, token] = authHeader.split(" ");
+    if (type !== "Bearer" || !token) {
+        return null;
+    }
+    return token;
 }

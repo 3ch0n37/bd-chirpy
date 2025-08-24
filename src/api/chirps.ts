@@ -1,7 +1,9 @@
 import type {Request, Response} from "express";
 import {respondWithJSON} from "./json.js";
-import {BadRequestError, NotFoundError} from "../middleware/error.js";
+import {BadRequestError, NotFoundError, UnauthorizedError} from "../middleware/error.js";
 import {createChirp, getAllChirps, getChirpById} from "../db/queries/chirps.js";
+import {getBearerToken, validateJWT} from "../auth.js";
+import {config} from "../config.js";
 
 type Chirp = {
     body: string;
@@ -18,10 +20,18 @@ export const handlerCreateChirp = async (req: Request, res: Response) => {
     const chirp: Chirp = req.body;
     let clean: string;
 
+    const token = getBearerToken(req);
+    if(!token) {
+        throw new UnauthorizedError("Missing token");
+    }
+    try {
+        chirp.userId = validateJWT(token, config.jwt.secret);
+    } catch (e) {
+        throw new UnauthorizedError("Invalid token");
+    }
+
     if (!('body' in chirp)) {
         throw new BadRequestError("Missing body");
-    } else if (!('userId' in chirp)) {
-        throw new BadRequestError("Missing userId");
     } else if (chirp.body.length > 140) {
         throw new BadRequestError("Chirp is too long. Max length is 140");
     } else {
