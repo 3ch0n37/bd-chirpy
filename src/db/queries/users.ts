@@ -1,5 +1,5 @@
 import { db } from '../index.js';
-import {type NewUser, users} from "../schema.js";
+import {type NewUser, refresh_tokens, users} from "../schema.js";
 import {eq} from "drizzle-orm";
 
 export async function createUser(newUser: NewUser) {
@@ -21,3 +21,5 @@ export async function getUserByEmail(email: string) {
 export async function deleteAllUsers() {
     await db.delete(users).execute();
 }
+
+

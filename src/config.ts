@@ -29,7 +29,8 @@ type DBConfig = {
 
 type JWTConfig = {
     secret: string;
-    expiresInSeconds: number;
+    defaultDuration: number;
+    refreshDuration: number;
 };
 
 type Config = {
@@ -54,6 +55,7 @@ export const config: Config = {
     platform: platformFromEnv(),
     jwt: {
         secret: envOrThrow("JWT_SECRET"),
-        expiresInSeconds: parseInt(envOrThrow("JWT_EXP")),
+        defaultDuration: parseInt(envOrThrow("JWT_EXP")), // default: 1 hour in seconds
+        refreshDuration: parseInt(envOrThrow("REFRESH_EXP")) * 1000 // default: 60 days in milliseconds,
     }
 }

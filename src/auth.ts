@@ -1,6 +1,7 @@
 import * as bcrypt from "bcrypt";
 import jwt, {type JwtPayload} from "jsonwebtoken";
 import {Request} from "express";
+import * as crypto from "node:crypto";
 
 export async function hashPassword(password: string): Promise<string> {
     return bcrypt.hash(password, 10);
@@ -34,11 +35,15 @@ export function validateJWT(token: string, secret: string): string {
 export function getBearerToken(req: Request) {
     const authHeader = req.get("Authorization");
     if (!authHeader) {
-        return null;
+        throw new Error("Authorization header missing");
     }
     const [type, token] = authHeader.split(" ");
-    if (type !== "Bearer" || !token) {
-        return null;
+    if (type !== "Bearer" || !token || token.length < 2) {
+        throw new Error("Invalid authorization header");
     }
     return token;
+}
+
+export function makeRefreshToken(): string {
+    return crypto.randomBytes(32).toString("hex");
 }
