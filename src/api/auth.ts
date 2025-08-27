@@ -50,6 +50,7 @@ export async function handlerLogin(req: Request, res: Response) {
         updatedAt: user.updatedAt,
         token: token,
         refreshToken: refreshToken,
+        isChirpyRed: user.isChirpyRed,
     } satisfies LoginResponse);
 }
 

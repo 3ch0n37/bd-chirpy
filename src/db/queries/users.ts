@@ -39,3 +39,14 @@ export async function updateUser(id: string, newUser: NewUser) {
 export async function deleteAllUsers() {
     await db.delete(users).execute();
 }
+
+export async function upgradeToRed(user_id: string) {
+    const result = await db
+        .update(users)
+        .set({
+            isChirpyRed: true
+        })
+        .where(eq(users.id, user_id))
+        .returning();
+    return firstOrNull(result);
+}

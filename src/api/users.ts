@@ -1,6 +1,6 @@
 import {Request, Response} from "express";
 import {BadRequestError, UnauthorizedError} from "../middleware/error.js";
-import {createUser, getUserById, updateUser} from "../db/queries/users.js";
+import {createUser, getUserById, updateUser, upgradeToRed} from "../db/queries/users.js";
 import type {NewUser, User, UserResponse} from "../db/schema.js";
 import {isValidEmail} from "../validation.js";
 import {getBearerToken, hashPassword, validateJWT} from "../auth.js";
@@ -37,6 +37,7 @@ export async function handlerCreateUser(req: Request, res: Response) {
         email: result.email,
         createdAt: result.createdAt,
         updatedAt: result.updatedAt,
+        isChirpyRed: result.isChirpyRed,
     } satisfies UserResponse);
 }
 
@@ -65,5 +66,27 @@ export async function handlerUpdateUser(req: Request, res: Response) {
         email: result.email,
         createdAt: result.createdAt,
         updatedAt: result.updatedAt,
+        isChirpyRed: result.isChirpyRed,
     } satisfies UserResponse)
+}
+
+export async function handlerPolkaWebhook(req: Request, res: Response) {
+    type request = {
+        event: string;
+        data: {
+            userId: string;
+        }
+    }
+    const body: request = req.body;
+    if(!body.event || body.event !== 'user.upgraded') {
+        res.status(204).send();
+        return;
+    }
+    const user: User | null = await getUserById(body.data.userId);
+    if(!user) {
+        res.status(404).send();
+        return;
+    }
+    await upgradeToRed(user.id);
+    res.status(204).send();
 }
