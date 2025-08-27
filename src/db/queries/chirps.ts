@@ -29,3 +29,7 @@ export async function getChirpById(id: string): Promise<Chirp | null> {
 export const deleteAllChirps = async () => {
     await db.delete(chirps).execute();
 }
+
+export const deleteChirpById = async (id: string) => {
+    await db.delete(chirps).where(eq(chirps.id, id)).execute();
+}

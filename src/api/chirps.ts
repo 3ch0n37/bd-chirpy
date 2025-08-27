@@ -1,7 +1,7 @@
 import type {Request, Response} from "express";
 import {respondWithJSON} from "./json.js";
-import {BadRequestError, NotFoundError, UnauthorizedError} from "../middleware/error.js";
-import {createChirp, getAllChirps, getChirpById} from "../db/queries/chirps.js";
+import {BadRequestError, ForbiddenError, NotFoundError, UnauthorizedError} from "../middleware/error.js";
+import {createChirp, deleteChirpById, getAllChirps, getChirpById} from "../db/queries/chirps.js";
 import {getBearerToken, validateJWT} from "../auth.js";
 import {config} from "../config.js";
 
@@ -63,4 +63,22 @@ export async function handlerGetChirpById(req: Request, res: Response) {
         throw new NotFoundError("Chirp not found");
     }
     respondWithJSON(res, 200, chirp);
+}
+
+export async function handlerDeleteChirpById(req: Request, res: Response) {
+    const id = req.params.id;
+    const chirp = await getChirpById(id);
+    if(!chirp) {
+        throw new NotFoundError("Chirp not found");
+    }
+    const token = getBearerToken(req);
+    if(!token) {
+        throw new UnauthorizedError("Missing token");
+    }
+    const userId = validateJWT(token, config.jwt.secret);
+    if(userId !== chirp.userId) {
+        throw new ForbiddenError("Can't delete chirp that doesn't belong to you");
+    }
+    await deleteChirpById(chirp.id)
+    respondWithJSON(res, 204, {});
 }
