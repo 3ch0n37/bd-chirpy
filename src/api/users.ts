@@ -3,7 +3,7 @@ import {BadRequestError, UnauthorizedError} from "../middleware/error.js";
 import {createUser, getUserById, updateUser, upgradeToRed} from "../db/queries/users.js";
 import type {NewUser, User, UserResponse} from "../db/schema.js";
 import {isValidEmail} from "../validation.js";
-import {getBearerToken, hashPassword, validateJWT} from "../auth.js";
+import {getApiKey, getBearerToken, hashPassword, validateJWT} from "../auth.js";
 import {respondWithJSON} from "./json.js";
 import {config} from "../config.js";
 
@@ -71,6 +71,11 @@ export async function handlerUpdateUser(req: Request, res: Response) {
 }
 
 export async function handlerPolkaWebhook(req: Request, res: Response) {
+    const token = getApiKey(req);
+    if(token !== config.api.polkaKey) {
+        res.status(401).send();
+        return;
+    }
     type request = {
         event: string;
         data: {

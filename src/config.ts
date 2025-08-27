@@ -20,6 +20,7 @@ function platformFromEnv(): 'dev' | 'prod' {
 
 type APIConfig = {
     fileServerHits: number;
+    polkaKey: string;
 };
 
 type DBConfig = {
@@ -46,7 +47,8 @@ const migrationConfig: MigrationConfig = {
 
 export const config: Config = {
     api: {
-        fileServerHits: 0
+        fileServerHits: 0,
+        polkaKey: envOrThrow("POLKA_KEY"),
     },
     db: {
         url: envOrThrow("DB_URL"),
@@ -57,5 +59,5 @@ export const config: Config = {
         secret: envOrThrow("JWT_SECRET"),
         defaultDuration: parseInt(envOrThrow("JWT_EXP")), // default: 1 hour in seconds
         refreshDuration: parseInt(envOrThrow("REFRESH_EXP")) * 1000 // default: 60 days in milliseconds,
-    }
+    },
 }
