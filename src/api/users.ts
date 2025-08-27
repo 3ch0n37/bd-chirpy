@@ -1,10 +1,11 @@
 import {Request, Response} from "express";
-import {BadRequestError} from "../middleware/error.js";
-import {createUser} from "../db/queries/users.js";
+import {BadRequestError, UnauthorizedError} from "../middleware/error.js";
+import {createUser, getUserById, updateUser} from "../db/queries/users.js";
 import type {NewUser, User, UserResponse} from "../db/schema.js";
 import {isValidEmail} from "../validation.js";
-import {hashPassword} from "../auth.js";
+import {getBearerToken, hashPassword, validateJWT} from "../auth.js";
 import {respondWithJSON} from "./json.js";
+import {config} from "../config.js";
 
 type NewUserBody = {
     email: string;
@@ -27,7 +28,10 @@ export async function handlerCreateUser(req: Request, res: Response) {
         email: newUser.email,
         passwordHash: await hashPassword(newUser.password),
     }
-    const result: User = await createUser(userRecord);
+    const result: User | null = await createUser(userRecord);
+    if(!result) {
+        throw new Error("Failed to create user");
+    }
     respondWithJSON(res, 201, {
         id: result.id,
         email: result.email,
@@ -36,3 +40,30 @@ export async function handlerCreateUser(req: Request, res: Response) {
     } satisfies UserResponse);
 }
 
+export async function handlerUpdateUser(req: Request, res: Response) {
+    const token = getBearerToken(req);
+    const userId = validateJWT(token, config.jwt.secret);
+    if(!userId) {
+        throw new UnauthorizedError("Invalid token");
+    }
+    const user: User | null = await getUserById(userId);
+    if(!user) {
+        throw new UnauthorizedError("Could not find user");
+    }
+
+    const newBody: NewUserBody = req.body;
+    const userRecord: NewUser = {
+        email: newBody.email,
+        passwordHash: await hashPassword(newBody.password),
+    }
+    const result = await updateUser(userId, userRecord);
+    if(!result) {
+        throw new UnauthorizedError("Could not update user");
+    }
+    respondWithJSON(res, 200, {
+        id: result.id,
+        email: result.email,
+        createdAt: result.createdAt,
+        updatedAt: result.updatedAt,
+    } satisfies UserResponse)
+}
