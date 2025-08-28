@@ -21,7 +21,7 @@ export const handlerCreateChirp = async (req: Request, res: Response) => {
     let clean: string;
 
     const token = getBearerToken(req);
-    if(!token) {
+    if (!token) {
         throw new UnauthorizedError("Missing token");
     }
     try {
@@ -52,19 +52,19 @@ export const handlerCreateChirp = async (req: Request, res: Response) => {
 };
 
 export async function handlerGetAllChirps(req: Request, res: Response) {
-    let chirps: Chirp[] = [];
-    if (req.query.authorId && typeof req.query.authorId === 'string') {
-        chirps = await getAllChirps(req.query.authorId);
-    } else {
-        const chirps = await getAllChirps();
+    const authorId = req.query.authorId && typeof req.query.authorId === 'string' ? req.query.authorId : null;
+    let sort: 'asc' | 'desc' = 'asc'
+    if(req.query.sort && typeof req.query.sort === 'string' && req.query.sort === 'desc') {
+        sort = 'desc';
     }
+    const chirps = await getAllChirps(authorId, sort);
     respondWithJSON(res, 200, chirps);
 }
 
 export async function handlerGetChirpById(req: Request, res: Response) {
     const id = req.params.id;
     const chirp = await getChirpById(id);
-    if(!chirp) {
+    if (!chirp) {
         throw new NotFoundError("Chirp not found");
     }
     respondWithJSON(res, 200, chirp);
@@ -73,15 +73,15 @@ export async function handlerGetChirpById(req: Request, res: Response) {
 export async function handlerDeleteChirpById(req: Request, res: Response) {
     const id = req.params.id;
     const chirp = await getChirpById(id);
-    if(!chirp) {
+    if (!chirp) {
         throw new NotFoundError("Chirp not found");
     }
     const token = getBearerToken(req);
-    if(!token) {
+    if (!token) {
         throw new UnauthorizedError("Missing token");
     }
     const userId = validateJWT(token, config.jwt.secret);
-    if(userId !== chirp.userId) {
+    if (userId !== chirp.userId) {
         throw new ForbiddenError("Can't delete chirp that doesn't belong to you");
     }
     await deleteChirpById(chirp.id)

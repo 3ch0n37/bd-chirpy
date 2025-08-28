@@ -1,7 +1,7 @@
 import {chirps} from "../schema.js";
 import type {NewChirp, Chirp} from '../schema.js';
 import {db} from "../index.js";
-import {eq} from "drizzle-orm";
+import {desc, eq} from "drizzle-orm";
 import {firstOrNull, firstOrThrow} from "../helpers.js";
 
 export async function createChirp(newChirp: NewChirp) {
@@ -14,14 +14,17 @@ export async function createChirp(newChirp: NewChirp) {
     return firstOrThrow<Chirp>(result, "Could not create chirp.");
 }
 
-export async function getAllChirps(authorId: string | undefined = undefined): Promise<Chirp[]> {
+export async function getAllChirps(authorId: string | null = null, sort: 'asc' | 'desc' = 'asc'): Promise<Chirp[]> {
+    let query: any = db
+        .select()
+        .from(chirps)
     if(authorId) {
-        return db
-            .select()
-            .from(chirps)
-            .where(eq(chirps.userId, authorId))
+        query = query.where(eq(chirps.userId, authorId))
     }
-    return db.select().from(chirps);
+    if(sort === 'desc') {
+        return query.orderBy(desc(chirps.createdAt))
+    }
+    return query.orderBy(chirps.createdAt);
 }
 
 export async function getChirpById(id: string): Promise<Chirp | null> {
