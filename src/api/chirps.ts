@@ -51,8 +51,13 @@ export const handlerCreateChirp = async (req: Request, res: Response) => {
     respondWithJSON(res, 201, newChirp);
 };
 
-export async function handlerGetAllChirps(_: Request, res: Response) {
-    const chirps = await getAllChirps();
+export async function handlerGetAllChirps(req: Request, res: Response) {
+    let chirps: Chirp[] = [];
+    if (req.query.authorId && typeof req.query.authorId === 'string') {
+        chirps = await getAllChirps(req.query.authorId);
+    } else {
+        const chirps = await getAllChirps();
+    }
     respondWithJSON(res, 200, chirps);
 }
 

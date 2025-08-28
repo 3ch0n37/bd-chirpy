@@ -14,7 +14,13 @@ export async function createChirp(newChirp: NewChirp) {
     return firstOrThrow<Chirp>(result, "Could not create chirp.");
 }
 
-export async function getAllChirps(): Promise<Chirp[]> {
+export async function getAllChirps(authorId: string | undefined = undefined): Promise<Chirp[]> {
+    if(authorId) {
+        return db
+            .select()
+            .from(chirps)
+            .where(eq(chirps.userId, authorId))
+    }
     return db.select().from(chirps);
 }
 
