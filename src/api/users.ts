@@ -1,4 +1,3 @@
-import {Request, Response} from "express";
 import {BadRequestError, UnauthorizedError} from "../middleware/error.js";
 import {createUser, getUserById, updateUser, upgradeToRed} from "../db/queries/users.js";
 import type {NewUser, User, UserResponse} from "../db/schema.js";
@@ -12,8 +11,8 @@ type NewUserBody = {
     password: string;
 }
 
-export async function handlerCreateUser(req: Request, res: Response) {
-    const newUser: NewUserBody = req.body;
+export async function handlerCreateUser(req: Request) {
+    const newUser: NewUserBody = await req.json() as NewUserBody;
 
     if (!('email' in newUser)) {
         throw new BadRequestError("Missing email");
@@ -32,7 +31,7 @@ export async function handlerCreateUser(req: Request, res: Response) {
     if(!result) {
         throw new Error("Failed to create user");
     }
-    respondWithJSON(res, 201, {
+    return respondWithJSON(201, {
         id: result.id,
         email: result.email,
         createdAt: result.createdAt,
@@ -41,7 +40,7 @@ export async function handlerCreateUser(req: Request, res: Response) {
     } satisfies UserResponse);
 }
 
-export async function handlerUpdateUser(req: Request, res: Response) {
+export async function handlerUpdateUser(req: Request) {
     const token = getBearerToken(req);
     const userId = validateJWT(token, config.jwt.secret);
     if(!userId) {
@@ -52,7 +51,7 @@ export async function handlerUpdateUser(req: Request, res: Response) {
         throw new UnauthorizedError("Could not find user");
     }
 
-    const newBody: NewUserBody = req.body;
+    const newBody: NewUserBody = await req.json() as NewUserBody;
     const userRecord: NewUser = {
         email: newBody.email,
         passwordHash: await hashPassword(newBody.password),
@@ -61,7 +60,7 @@ export async function handlerUpdateUser(req: Request, res: Response) {
     if(!result) {
         throw new UnauthorizedError("Could not update user");
     }
-    respondWithJSON(res, 200, {
+    return respondWithJSON(200, {
         id: result.id,
         email: result.email,
         createdAt: result.createdAt,
@@ -70,11 +69,12 @@ export async function handlerUpdateUser(req: Request, res: Response) {
     } satisfies UserResponse)
 }
 
-export async function handlerPolkaWebhook(req: Request, res: Response) {
+export async function handlerPolkaWebhook(req: Request) {
     const token = getApiKey(req);
     if(token !== config.api.polkaKey) {
-        res.status(401).send();
-        return;
+        return new Response(null, {
+            status: 401,
+        });
     }
     type request = {
         event: string;
@@ -82,16 +82,20 @@ export async function handlerPolkaWebhook(req: Request, res: Response) {
             userId: string;
         }
     }
-    const body: request = req.body;
+    const body: request = await req.json() as request;
     if(!body.event || body.event !== 'user.upgraded') {
-        res.status(204).send();
-        return;
+        return new Response(null, {
+            status: 204,
+        });
     }
     const user: User | null = await getUserById(body.data.userId);
     if(!user) {
-        res.status(404).send();
-        return;
+        return new Response(null, {
+            status: 404,
+        })
     }
     await upgradeToRed(user.id);
-    res.status(204).send();
+    return new Response(null, {
+        status: 204,
+    })
 }

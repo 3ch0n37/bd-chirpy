@@ -1,6 +1,5 @@
 import * as bcrypt from "bcrypt";
 import jwt, {type JwtPayload} from "jsonwebtoken";
-import {Request} from "express";
 import * as crypto from "node:crypto";
 import {UnauthorizedError} from "./middleware/error.js";
 
@@ -38,7 +37,7 @@ export function validateJWT(token: string, secret: string): string {
 }
 
 export function getBearerToken(req: Request) {
-    const authHeader = req.get("Authorization");
+    const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
         throw new UnauthorizedError("Authorization header missing");
     }
@@ -50,7 +49,7 @@ export function getBearerToken(req: Request) {
 }
 
 export function getApiKey(req: Request) {
-    const authHeader = req.get("Authorization");
+    const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
         throw new UnauthorizedError("Authorization header missing");
     }

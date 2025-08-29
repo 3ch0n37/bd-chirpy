@@ -1,5 +1,4 @@
 import type {UserResponse} from "../db/schema.js";
-import {Request, Response} from "express";
 import {UnauthorizedError} from "../middleware/error.js";
 import {isValidEmail} from "../validation.js";
 import {getUserByEmail} from "../db/queries/users.js";
@@ -18,8 +17,8 @@ type LoginResponse = UserResponse & {
     refreshToken: string;
 }
 
-export async function handlerLogin(req: Request, res: Response) {
-    const credentials: LoginBody = req.body;
+export async function handlerLogin(req: Request) {
+    const credentials: LoginBody = await req.json() as LoginBody;
     if (!credentials.email || !credentials.password) {
         throw new UnauthorizedError("Missing email or password");
     }
@@ -31,6 +30,9 @@ export async function handlerLogin(req: Request, res: Response) {
         throw new UnauthorizedError("Incorrect email or password");
     }
     const user = userList[0];
+    if (!user) {
+        throw new UnauthorizedError("Incorrect email or password");
+    }
     if (!(await verifyPassword(credentials.password, user.passwordHash))) {
         throw new UnauthorizedError("Incorrect email or password");
     }
@@ -43,7 +45,7 @@ export async function handlerLogin(req: Request, res: Response) {
         throw new UnauthorizedError("Failed to save refresh token");
     }
 
-    respondWithJSON(res, 200, {
+    return respondWithJSON(200, {
         id: user.id,
         email: user.email,
         createdAt: user.createdAt,
@@ -54,7 +56,7 @@ export async function handlerLogin(req: Request, res: Response) {
     } satisfies LoginResponse);
 }
 
-export async function handlerRefresh(req: Request, res: Response) {
+export async function handlerRefresh(req: Request) {
     const token = getBearerToken(req);
 
     const result = await userForRefreshToken(token);
@@ -66,13 +68,15 @@ export async function handlerRefresh(req: Request, res: Response) {
     type response = {
         token: string;
     }
-    respondWithJSON(res, 200, {
+    return respondWithJSON(200, {
         token: accessToken,
     } satisfies response);
 }
 
-export async function handlerRevoke(req: Request, res: Response) {
+export async function handlerRevoke(req: Request) {
     const token = getBearerToken(req);
     await revokeRefreshToken(token)
-    res.status(204).send();
+    return new Response(null, {
+        status: 204,
+    });
 }

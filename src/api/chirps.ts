@@ -1,4 +1,3 @@
-import type {Request, Response} from "express";
 import {respondWithJSON} from "./json.js";
 import {BadRequestError, ForbiddenError, NotFoundError, UnauthorizedError} from "../middleware/error.js";
 import {createChirp, deleteChirpById, getAllChirps, getChirpById} from "../db/queries/chirps.js";
@@ -16,8 +15,8 @@ const profanity = [
     'fornax'
 ]
 
-export const handlerCreateChirp = async (req: Request, res: Response) => {
-    const chirp: Chirp = req.body;
+export const handlerCreateChirp = async (req: Request) => {
+    const chirp: Chirp = await req.json() as Chirp;
     let clean: string;
 
     const token = getBearerToken(req);
@@ -35,9 +34,9 @@ export const handlerCreateChirp = async (req: Request, res: Response) => {
     } else if (chirp.body.length > 140) {
         throw new BadRequestError("Chirp is too long. Max length is 140");
     } else {
-        const words = chirp.body.split(' ');
+        const words: string[] = chirp.body.split(' ');
         for (let i = 0; i < words.length; i++) {
-            if (profanity.includes(words[i].toLowerCase())) {
+            if (profanity.includes(words[i]!.toLowerCase())) {
                 words[i] = "****";
             }
         }
@@ -48,30 +47,31 @@ export const handlerCreateChirp = async (req: Request, res: Response) => {
 
     const newChirp = await createChirp(chirp);
 
-    respondWithJSON(res, 201, newChirp);
+    return respondWithJSON(201, newChirp);
 };
 
-export async function handlerGetAllChirps(req: Request, res: Response) {
-    const authorId = req.query.authorId && typeof req.query.authorId === 'string' ? req.query.authorId : null;
+export async function handlerGetAllChirps(req: Request) {
+    const url = new URL(req.url);
+    const authorId = url.searchParams.get('authorId') ?? null;
     let sort: 'asc' | 'desc' = 'asc'
-    if(req.query.sort && typeof req.query.sort === 'string' && req.query.sort === 'desc') {
+    if(url.searchParams.get('sort') === 'desc') {
         sort = 'desc';
     }
     const chirps = await getAllChirps(authorId, sort);
-    respondWithJSON(res, 200, chirps);
+    return respondWithJSON(200, chirps);
 }
 
-export async function handlerGetChirpById(req: Request, res: Response) {
-    const id = req.params.id;
+export async function handlerGetChirpById(req: Request) {
+    const {id} = req.params;
     const chirp = await getChirpById(id);
     if (!chirp) {
         throw new NotFoundError("Chirp not found");
     }
-    respondWithJSON(res, 200, chirp);
+    return respondWithJSON(200, chirp);
 }
 
-export async function handlerDeleteChirpById(req: Request, res: Response) {
-    const id = req.params.id;
+export async function handlerDeleteChirpById(req: Request) {
+    const {id} = req.params;
     const chirp = await getChirpById(id);
     if (!chirp) {
         throw new NotFoundError("Chirp not found");
@@ -85,5 +85,5 @@ export async function handlerDeleteChirpById(req: Request, res: Response) {
         throw new ForbiddenError("Can't delete chirp that doesn't belong to you");
     }
     await deleteChirpById(chirp.id)
-    respondWithJSON(res, 204, {});
+    return respondWithJSON(204, {});
 }

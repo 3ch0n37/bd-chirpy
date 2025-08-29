@@ -1,4 +1,3 @@
-import express from "express";
 import {serve} from 'bun';
 import {handlerReadiness} from "./api/readiness";
 import {handlerGetMetrics, handlerReset} from "./api/admin";
@@ -16,7 +15,6 @@ import {handlerLogin, handlerRefresh, handlerRevoke} from "./api/auth.js";
 const migrationClient = postgres(config.db.url);
 await migrate(drizzle(migrationClient), config.db.migrationConfig);
 
-const app = express();
 const PORT = 8080;
 
 serve({
@@ -32,7 +30,27 @@ serve({
         "/admin/reset": {
             POST: handlerReset
         },
-
+        "/api/chirps": {
+            GET: handlerGetAllChirps,
+            POST: handlerCreateChirp,
+            DELETE: handlerDeleteChirpById,
+        },
+        "/api/chirps/:id": {
+            GET: handlerGetChirpById,
+        },
+        "/api/login": {
+            POST: handlerLogin
+        },
+        "/api/refresh": {
+            POST: handlerRefresh
+        },
+        "/api/revoke": {
+            POST: handlerRevoke
+        },
+        "/api/users": {
+            POST: handlerCreateUser,
+            PUT: handlerUpdateUser
+        }
     }
 });
 
