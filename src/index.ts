@@ -1,6 +1,7 @@
 import express from "express";
-import {handlerReadiness} from "./api/readiness.js";
-import {handlerGetMetrics, handlerReset} from "./api/admin.js";
+import {serve} from 'bun';
+import {handlerReadiness} from "./api/readiness";
+import {handlerGetMetrics, handlerReset} from "./api/admin";
 import {middlewareLogResponses} from "./middleware/log_responses.js";
 import {middlewareMetricsInc} from "./middleware/metrics.js";
 import {errorMiddleware} from "./middleware/error.js";
@@ -18,6 +19,25 @@ await migrate(drizzle(migrationClient), config.db.migrationConfig);
 const app = express();
 const PORT = 8080;
 
+serve({
+    port: PORT,
+    routes: {
+        // List posts
+        "/api/healthz": {
+            GET: handlerReadiness
+        },
+        "/admin/metrics": {
+            GET: handlerGetMetrics
+        },
+        "/admin/reset": {
+            POST: handlerReset
+        },
+
+    }
+});
+
+console.log(`Server is running at http://localhost:${PORT}`);
+/*
 app.use("/app", middlewareMetricsInc, express.static("./src/app"));
 app.use(middlewareLogResponses);
 app.use(express.json());
@@ -70,4 +90,4 @@ app.use(errorMiddleware);
 app.listen(PORT, () => {
     console.log(`Server is running at http://localhost:${PORT}`);
 });
-
+*/
