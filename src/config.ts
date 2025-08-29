@@ -1,7 +1,4 @@
-import * as process from "node:process";
 import {MigrationConfig} from "drizzle-orm/migrator";
-
-process.loadEnvFile();
 
 function envOrThrow(key: string): string {
     if(key in process.env && process.env[key]) {
